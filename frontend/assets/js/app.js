@@ -1,7 +1,7 @@
-import { $, $$, h, clear, toast, cap, pct, nm, lvl } from './dom.js?v=3';
-import { api, store, ApiError } from './api.js?v=3';
-import { ShaderCanvas } from './shader-canvas.js?v=3';
-import { TWIN } from './twin.glsl.js?v=3';
+import { $, $$, h, clear, toast, cap, pct, nm, lvl } from './dom.js?v=4';
+import { api, store, ApiError } from './api.js?v=4';
+import { ShaderCanvas } from './shader-canvas.js?v=4';
+import { TWIN } from './twin.glsl.js?v=4';
 
 const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 const DEMO = { python: 'Advanced', statistics: 'Intermediate', sql: 'Beginner', 'machine learning': 'Beginner' };
