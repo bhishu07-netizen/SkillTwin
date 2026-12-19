@@ -117,7 +117,7 @@ export class TwinScene {
   buildDots() {
     // Dots run along helices round each tube, which reads as a fine woven rope at any size.
     const small = Math.min(innerWidth, innerHeight) < 600;
-    const nT = small ? 150 : 210, nP = 4, twist = 7;
+    const nT = small ? 130 : 190, nP = 8, twist = 1;
     const n = nT * nP * 2;
     this.dots = { n, ring: new Uint8Array(n), u: new Float32Array(n), pos: new Float32Array(n * 3) };
     const p = [0, 0, 0]; let k = 0;
@@ -256,7 +256,7 @@ export class TwinScene {
       if (ring === 1) kind = D.u[i] < share ? 1 : 2;
       const idx = b * 3 + kind;
       const path = paths[idx] || (paths[idx] = new Path2D());
-      let rad = base * s[2] * (0.62 + 0.62 * depth);
+      let rad = base * s[2] * (0.5 + 0.55 * depth);
       if (kind === 0) rad *= 1.12; else if (kind === 1) rad *= 1 + pulse * 0.5; else rad *= 0.82;
       path.moveTo(s[0] + rad, s[1]); path.arc(s[0], s[1], rad, 0, TAU);
     }
@@ -283,7 +283,7 @@ export class TwinScene {
     const drawBucket = (b) => {
       const a = 0.1 + 0.9 * Math.pow((b + 0.5) / NB, 1.35);
       const p0 = paths[b * 3], p1 = paths[b * 3 + 1], p2 = paths[b * 3 + 2];
-      if (p2) { ctx.globalAlpha = a * (0.26 + pulse * 0.2); ctx.fillStyle = COLORS.cobalt; ctx.fill(p2); }
+      if (p2) { ctx.globalAlpha = a * (0.42 + pulse * 0.2); ctx.fillStyle = COLORS.cobalt; ctx.fill(p2); }
       if (p1) { ctx.globalAlpha = Math.min(1, a * (1 + pulse * 0.3)); ctx.fillStyle = COLORS.cobalt; ctx.fill(p1); }
       if (p0) { ctx.globalAlpha = a * 0.9; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 0.85; ctx.stroke(p0); }
     };

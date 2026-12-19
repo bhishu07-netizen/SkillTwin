@@ -76,6 +76,10 @@ p { margin: 0; }
 .layout { min-height: 0; display: grid; grid-template-columns: minmax(0, 55fr) minmax(420px, 45fr); grid-template-rows: minmax(0, 1fr); gap: clamp(20px, 3vw, 52px); padding: 6px var(--gut) 8px; }
 .stage { position: relative; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; }
 .scene { position: relative; min-height: 0; margin: 0 calc(-1 * var(--gut) * 0.5); }
+/* Giant cut-out wordmark behind the rings: an editorial hook, drawn in type, not an image. */
+.scene::before { content: 'Twin'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); z-index: 0; pointer-events: none; white-space: nowrap;
+  font: 800 clamp(150px, min(22vw, 34vh), 360px)/0.8 var(--sans); letter-spacing: -0.075em; color: transparent; -webkit-text-stroke: 1.2px rgba(17, 18, 20, 0.07); }
+.scene .twin { z-index: 1; }
 .twin { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
 .twin.grab { cursor: grabbing; }
 .twin.off { display: none; }
@@ -108,6 +112,7 @@ h1 em { color: var(--ink); font-size: 1.1em; letter-spacing: -0.02em; padding-ri
 }
 .view { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--pad); display: flex; flex-direction: column; gap: var(--vgap); scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 .part { display: flex; flex-direction: column; gap: var(--vgap); }
+.view > *, .part > * { flex-shrink: 0; }
 .view > *:not(.part), .part > * { animation: rise 0.55s var(--ease) backwards; }
 .view > :nth-child(2), .part > :nth-child(2) { animation-delay: 0.04s; }
 .view > :nth-child(3), .part > :nth-child(3) { animation-delay: 0.08s; }
