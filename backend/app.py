@@ -19,7 +19,6 @@ from core import (TAXONOMY, ROLES, DW, PROJECTS, LEVEL_LABEL, classify, extract_
 from verification import db as VDB
 from verification import engine as VENG
 from verification.api import bp as verification_bp
-from ml.api import bp as ml_bp
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 DB_PATH = VDB.DB_PATH
@@ -28,7 +27,6 @@ app = Flask(__name__)
 app.register_blueprint(verification_bp)
 from career.api import bp as career_bp  # noqa: E402
 app.register_blueprint(career_bp)
-app.register_blueprint(ml_bp)
 app.teardown_appcontext(VDB.close_db)
 get_db = VDB.get_db
 
@@ -39,13 +37,18 @@ def init_db():
 
 @app.route("/")
 def index():
-    return send_from_directory(FRONTEND_DIR, "skilltwin.html")
+    return send_from_directory(FRONTEND_DIR, "index.html", max_age=0)
+
+
+@app.route("/privacy")
+def privacy():
+    return send_from_directory(FRONTEND_DIR, "privacy.html", max_age=300)
 
 
 @app.route("/assets/<path:name>")
 def assets(name):
-    """Logo and favicon files used by the page."""
-    return send_from_directory(FRONTEND_DIR / "assets", name, max_age=86400)
+    """Styles, scripts, fonts and images used by the page."""
+    return send_from_directory(FRONTEND_DIR / "assets", name, max_age=3600)
 
 
 

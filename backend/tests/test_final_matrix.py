@@ -159,7 +159,7 @@ def test_other_bad_requests(client):
     assert client.post("/api/gap-analysis", json={"role": ["x"]}).status_code == 400
     assert client.post("/api/roadmap", data="not json", content_type="application/json").status_code == 400
     assert client.get("/api/nope").status_code == 404 and client.get("/api/nope").json["error"]
-    assert client.post("/api/ai/generate", json={"kind": "shell"}).status_code == 400
+    assert client.post("/api/ai/generate", json={"kind": "shell"}).status_code == 404   # removed in the Dec 2026 trim
     cid = new_user(client)
     assert client.put("/api/candidates/%s/claims" % cid, json={"claims": {"cobol": "Advanced"}}).status_code == 400
     assert client.put("/api/candidates/%s/claims" % cid, json={"claims": {"python": "Wizard"}}).status_code == 400
@@ -176,8 +176,6 @@ def test_ai_failure_and_misbehaviour_fall_back_to_the_computed_answer(client, mo
     nums = " ".join(__import__("re").findall(r"\d+(?:\.\d+)?", plain["text"]))
     monkeypatch.setattr(llm, "generate", lambda *a, **k: "Reworded: " + plain["text"])                       # faithful rewording is accepted
     assert ask()["source"].startswith("ai:") and nums
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    assert client.post("/api/ai/generate", json={"kind": "future_watch"}).status_code == 503
 
 
 def test_llm_helper_survives_network_failure(monkeypatch):
@@ -228,3 +226,20 @@ def test_api_key_never_appears_in_responses(client, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "SECRET-KEY-123")
     for url in ("/api/health", "/api/career/config", "/api/verification/config", "/api/career/demo-profile"):
         assert "SECRET-KEY-123" not in client.get(url).get_data(as_text=True)
+
+
+# ---------------------------------------------------------------- delete my data
+def test_delete_candidate_erases_everything(client):
+    cid = new_user(client)
+    assert client.put("/api/candidates/%s/claims" % cid, json={"claims": {"python": "Advanced"}}).status_code == 200
+    att = client.post("/api/verification/attempts", json={"candidate_id": cid, "skill": "python"})
+    assert att.status_code == 201
+    assert client.delete("/api/candidates/%s" % cid).json["ok"] is True
+    assert client.get("/api/candidates/%s" % cid).status_code == 404
+    assert client.delete("/api/candidates/%s" % cid).status_code == 404
+
+
+def test_pages_send_security_headers(client):
+    r = client.get("/")
+    assert r.status_code == 200 and "script-src 'self'" in r.headers["Content-Security-Policy"]
+    assert r.headers["X-Frame-Options"] == "DENY" and client.get("/privacy").status_code == 200

@@ -176,10 +176,6 @@ def copilot_route():
     return jsonify(copilot.respond(msg, selected, profile, cfg))
 
 
-def _skills_text(profile):
-    return ", ".join(sorted(profile)) or "no skills entered yet"
-
-
 @bp.route("/api/ai/status")
 def ai_status():
     """Is AI wording configured? Never returns the key."""
@@ -189,40 +185,3 @@ def ai_status():
         out["error"] = llm.last_error()
         out["answered_by"] = llm.last_model() if out["working"] else None
     return jsonify(out)
-
-
-@bp.route("/api/ai/generate", methods=["POST"])
-def ai_generate():
-    """Server-side prompts for the non-calculation AI features (Future Watch, outreach wording).
-    Not an open proxy: the client supplies only a kind and a role; prompts are fixed here; the key never leaves the server."""
-    body = request.get_json(force=True, silent=True) or {}
-    kind = body.get("kind")
-    role = body.get("role") if isinstance(body.get("role"), str) and body.get("role") in D.ROLES else None
-    if kind not in ("future_watch", "outreach_mentor", "outreach_recruiter"):
-        return _err("unknown kind")
-    if not llm.configured():
-        return _err("AI wording is not configured on this server (set GEMINI_API_KEY). Calculated features are unaffected.", 503)
-    r = _resolve({**body, "role": role or next(iter(D.ROLES))})
-    if not isinstance(r, tuple) or len(r) != 4:
-        return r
-    _, profile, cfg, _ = r
-    if kind == "future_watch":
-        prompt = ("You are generating a 'Future Watch' panel for a career app. Target role: %s. Candidate skills: %s. Give exactly 4 "
-                  "emerging technology or industry-direction items based on general knowledge (not live news). For each: trend, "
-                  "why_it_matters (1 sentence), connects_to_skill (one of: %s, or null), confidence_note (short phrase flagging it as a "
-                  "general speculative direction). Do NOT invent statistics, market sizes, companies or dates. Respond ONLY as a JSON "
-                  "array of 4 objects." % (role or "general tech careers", _skills_text(profile), ", ".join(sorted(D.SKILLS))))
-    else:
-        top = E.analyze(role, profile, cfg)["critical_gaps"][:1] if role and profile is not None else []
-        who = ("an experienced professional or mentor in this field, asking for a short informational chat"
-               if kind == "outreach_mentor" else "a recruiter or HR contact, introducing yourself as a candidate interested in this role")
-        prompt = ("Write a short, warm, professional LinkedIn outreach message (under 80 words) to %s. Target role: %s. Candidate skills: %s. "
-                  "Top skill gap: %s. Use only these facts; do not invent achievements, companies, dates or credentials. Leave [Name] as a "
-                  "placeholder. Plain text only." % (who, role or "unspecified", _skills_text(profile), top[0] if top else "none"))
-    text = llm.generate(prompt, timeout=20)
-    if not text:
-        busy = "429" in (llm.last_error() or "")
-        return _err(("AI wording is busy right now (usage limit reached), try again in a minute." if busy
-                     else "AI wording is unavailable right now.") + " Calculated features are unaffected.", 502)
-    return jsonify({"kind": kind, "text": text, "source": "ai:" + llm.last_model(),
-                    "note": "AI wording only - generated text, not computed results"})

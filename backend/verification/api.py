@@ -83,6 +83,22 @@ def patch_candidate(cid):
     return jsonify({"ok": True})
 
 
+@bp.route("/api/candidates/<cid>", methods=["DELETE"])
+def delete_candidate(cid):
+    """Erase a candidate and everything linked to it (claims, attempts, answers, results, evidence, history)."""
+    db = D.get_db()
+    _cand(db, cid)
+    with D.tx(db):
+        attempts = [r["id"] for r in db.execute("SELECT id FROM assessment_attempts WHERE candidate_id=?", (cid,)).fetchall()]
+        for aid in attempts:
+            db.execute("DELETE FROM answers WHERE attempt_id=?", (aid,))
+        for table in ("verification_results", "evidence", "assessment_attempts", "skill_claims", "projections",
+                      "readiness_snapshots"):
+            db.execute("DELETE FROM %s WHERE candidate_id=?" % table, (cid,))
+        db.execute("DELETE FROM candidates WHERE id=?", (cid,))
+    return jsonify({"ok": True, "deleted": cid})
+
+
 @bp.route("/api/candidates/<cid>/claims", methods=["PUT"])
 def put_claims(cid):
     """Body {"claims": {"python": "Advanced", ...}, "replace": bool}. Verification history is never deleted."""
