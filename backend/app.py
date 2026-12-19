@@ -47,8 +47,10 @@ def privacy():
 
 @app.route("/assets/<path:name>")
 def assets(name):
-    """Styles, scripts, fonts and images used by the page."""
-    return send_from_directory(FRONTEND_DIR / "assets", name, max_age=3600)
+    """Styles, scripts, fonts and images used by the page.
+    Code and styles revalidate on every load (cheap 304s), so a deploy shows up at once; fonts and images cache for a day."""
+    code = name.endswith((".js", ".css"))
+    return send_from_directory(FRONTEND_DIR / "assets", name, max_age=0 if code else 86400)
 
 
 
