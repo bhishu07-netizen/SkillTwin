@@ -1,6 +1,6 @@
-import { $, $$, h, clear, toast, cap, pct, nm, lvl } from './dom.js?v=5';
-import { api, store, ApiError } from './api.js?v=5';
-import { TwinScene } from './twin-scene.js?v=5';
+import { $, $$, h, clear, toast, cap, pct, nm, lvl } from './dom.js?v=6';
+import { api, store, ApiError } from './api.js?v=6';
+import { TwinScene } from './twin-scene.js?v=6';
 
 const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 const DEMO = { python: 'Advanced', statistics: 'Intermediate', sql: 'Beginner', 'machine learning': 'Beginner' };
