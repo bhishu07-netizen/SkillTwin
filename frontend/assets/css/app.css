@@ -77,7 +77,7 @@ nav.steps { display: grid; justify-items: center; gap: 7px; position: relative; 
 .stage { position: relative; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; }
 .scene { position: relative; min-height: 0; margin: 0 calc(-1 * var(--gut) * 0.5); }
 /* Giant cut-out wordmark behind the rings: an editorial hook, drawn in type, not an image. */
-.scene::before { content: 'Twin'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); z-index: 0; pointer-events: none; white-space: nowrap;
+.scene::before { content: 'Twin'; content: 'Twin' / ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); z-index: 0; pointer-events: none; white-space: nowrap;
   font: 800 clamp(150px, min(22vw, 34vh), 360px)/0.8 var(--sans); letter-spacing: -0.075em; color: transparent; -webkit-text-stroke: 1.2px rgba(17, 18, 20, 0.05); }
 .scene .twin { z-index: 1; }
 .twin { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
