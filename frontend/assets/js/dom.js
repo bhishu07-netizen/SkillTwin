@@ -30,4 +30,9 @@ export function toast(msg, ms = 4200) {
 }
 
 export const cap = (s) => String(s || '').replace(/\b\w/g, (m) => m.toUpperCase());
+const SPECIAL = { sql: 'SQL', aws: 'AWS', 'ci/cd': 'CI/CD', 'rest apis': 'REST APIs', 'power bi': 'Power BI', r: 'R', numpy: 'NumPy', 'scikit-learn': 'scikit-learn', javascript: 'JavaScript', linux: 'Linux', git: 'Git', docker: 'Docker', excel: 'Excel', tableau: 'Tableau', pandas: 'pandas', python: 'Python', java: 'Java' };
+// Display name for a skill: keeps acronyms and brand spellings right.
+export const nm = (s) => SPECIAL[String(s).toLowerCase()] || cap(s);
+// "none" means the skill isn't on the profile yet.
+export const lvl = (l) => (!l || l === 'None' ? 'none yet' : l);
 export const pct = (n) => (n == null || Number.isNaN(+n) ? '–' : `${Math.round(+n)}%`);

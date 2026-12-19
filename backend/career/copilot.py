@@ -66,8 +66,7 @@ def answer(message, role, profile, cfg=None):
             return {"intent": "why", "role": role, "facts": {}, "text": "No gaps remain for %s, so there is nothing to prioritise." % role}
         ev = st["evidence"]
         return {"intent": "why", "role": role, "skill": st["skill"], "facts": {"priority": st["priority"], **st["components"]},
-                "text": "%s is #%d on your %s path with priority %s: %s. Dataset row: importance %s, posting frequency %s%%, demand index %s. "
-                        "Use [View Evidence] on the Reverse Engineer tab for the full calculation." % (
+                "text": "%s is #%d on your %s path with priority %s: %s. Dataset row: importance %s, posting frequency %s%%, demand index %s." % (
                             st["skill"], st["order"], role, st["priority"], st["why"], ev.get("role_importance"),
                             ev.get("posting_frequency_pct"), ev["market_demand_index"])}
     if re.search(r"gap|missing|weak|lack", low):

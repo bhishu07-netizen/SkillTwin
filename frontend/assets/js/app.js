@@ -1,4 +1,4 @@
-import { $, $$, h, clear, toast, cap, pct } from './dom.js';
+import { $, $$, h, clear, toast, cap, pct, nm, lvl } from './dom.js';
 import { api, store, ApiError } from './api.js';
 import { ShaderCanvas } from './shader-canvas.js';
 import { TWIN } from './twin.glsl.js';
@@ -101,15 +101,15 @@ function renderClaims() {
   const names = Object.keys(st.claims);
   $('[data-claims-empty]').hidden = names.length > 0;
   for (const s of names) {
-    const seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': `${s} level` },
+    const seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': `${nm(s)} level` },
       LEVELS.map((lv) => h('button', {
         type: 'button', role: 'radio', 'aria-checked': String(st.claims[s] === lv), class: st.claims[s] === lv ? 'on' : '',
         onclick: () => { st.claims[s] = lv; save(); renderClaims(); },
       }, lv)));
     list.append(h('li', { class: 'claim' },
-      h('b', {}, s),
+      h('b', {}, nm(s)),
       seg,
-      h('button', { type: 'button', class: 'x', 'aria-label': `Remove ${s}`, onclick: () => { delete st.claims[s]; save(); renderClaims(); } }, '×')));
+      h('button', { type: 'button', class: 'x', 'aria-label': `Remove ${nm(s)}`, onclick: () => { delete st.claims[s]; save(); renderClaims(); } }, '×')));
   }
 }
 
@@ -186,7 +186,7 @@ function renderVerify() {
   const skills = Object.values(st.profile.skills).sort((a, b) => (b.assessable - a.assessable) || a.skill.localeCompare(b.skill));
   const sel = clear($('[data-gh-skill]'));
   for (const s of skills) {
-    sel.append(h('option', { value: s.skill }, cap(s.skill)));
+    sel.append(h('option', { value: s.skill }, nm(s.skill)));
     const verified = s.basis === 'verified';
     const tone = s.badge === 'VERIFIED' ? 'good' : s.badge === 'SELF-DECLARED' ? '' : 'warn';
     const meta = verified
@@ -196,7 +196,7 @@ function renderVerify() {
       ? h('button', { type: 'button', class: verified ? 'ghost' : 'btn', onclick: () => startTest(s.skill) }, verified ? 'Retake' : 'Take test')
       : h('span', { class: 'mono muted' }, 'No test');
     list.append(h('li', { class: 'vitem' },
-      h('div', { class: 'name' }, s.skill, h('span', { class: `badge ${tone}` }, s.badge.toLowerCase())),
+      h('div', { class: 'name' }, nm(s.skill), h('span', { class: `badge ${tone}` }, s.badge.toLowerCase())),
       h('div', { class: 'meta' }, meta), h('div', { class: 'act' }, act)));
   }
 }
@@ -231,11 +231,12 @@ function renderAttempt(a) {
   st.attempt = a;
   st.deadline = Date.now() + (a.seconds_remaining || 0) * 1000;
   const q = a.question;
-  $('[data-t-skill]').textContent = `${a.skill} test`;
+  $('[data-t-skill]').textContent = `${nm(a.skill)} test`;
   $('[data-t-pos]').textContent = `Question ${q.position} · ${a.min_questions}–${a.max_questions}`;
   $('[data-t-bar]').style.width = `${Math.min(100, ((q.position - 1) / a.max_questions) * 100)}%`;
   $('[data-t-cat]').textContent = `${q.category_label} · ${q.type === 'code' || q.type === 'debug' ? 'write code' : q.type === 'output' ? 'type the output' : 'pick one'}`;
-  $('[data-t-prompt]').textContent = q.prompt;
+  const prompt = clear($('[data-t-prompt]'));
+  String(q.prompt).split('`').forEach((part, i) => prompt.append(i % 2 ? h('code', {}, part) : part));
   const code = $('[data-t-code]');
   code.hidden = !q.code || q.type === 'debug'; code.textContent = q.code || '';
   const opts = clear($('[data-t-opts]'));
@@ -249,7 +250,7 @@ function renderAttempt(a) {
   if (isCode && q.visible_tests) for (const t of q.visible_tests) $('[data-t-runs]').append(h('li', { class: 'muted' }, `${t.call}  →  ${t.expected}`));
   st.pick = null;
   for (const o of q.options || []) {
-    const looksCode = /[;(){}=]|SELECT|select /.test(o.text);
+    const looksCode = /^(SELECT|WITH|UPDATE|INSERT|DELETE|WHERE|def |for |while |return |print\(|import |\[|\{)|\n/.test(o.text.trim());
     opts.append(h('button', {
       type: 'button', role: 'radio', 'aria-checked': 'false', class: `opt${looksCode ? ' code-like' : ''}`,
       onclick: (e) => { st.pick = o.id; $$('.opt', opts).forEach((b) => b.setAttribute('aria-checked', String(b === e.currentTarget))); syncSubmit(); },
@@ -330,9 +331,9 @@ async function showResult(a) {
     showVerifyPart('result');
     $('[data-res-ring]').style.setProperty('--p', String(Math.round(r.confidence || 0)));
     $('[data-res-conf]').textContent = Math.round(r.confidence || 0);
-    $('[data-res-skill]').textContent = `${r.skill} · ${r.badge.toLowerCase()}`;
+    $('[data-res-skill]').textContent = `${nm(r.skill)} · ${r.badge.toLowerCase()}`;
     $('[data-res-title]').textContent = r.demonstrated_level ? `You showed ${r.demonstrated_level}.` : 'No level shown yet.';
-    $('[data-res-sub]').textContent = `You claimed ${r.claimed_level}. ${r.disclaimer || ''}`;
+    $('[data-res-sub]').textContent = r.demonstrated_level && r.demonstrated_level !== r.claimed_level ? `You claimed ${r.claimed_level}. Your fit now uses the level you showed.` : `You claimed ${r.claimed_level}, and the test agrees.`;
     const split = clear($('[data-res-split]'));
     for (const [k, v] of [['Test', r.assessment_score], ['Evidence', r.verified_evidence_score ?? r.evidence_score], ['Consistency', r.consistency_score]]) split.append(h('div', {}, h('dt', {}, k), h('dd', {}, pct(v))));
     const weak = clear($('[data-res-weak]'));
@@ -351,6 +352,7 @@ $('[data-res-next]').addEventListener('click', () => go('match'));
 
 /* ---------------------------------------------------------------- 03 match */
 async function loadMatch() {
+  if (!st.fits) clear($('[data-fits]')).append(h('li', { class: 'loading' }, 'Scoring every role from your verified levels…'));
   try {
     const [ver, decl] = await withCandidate(() => Promise.all([
       api('/api/career/fit-all', { method: 'POST', body: { candidate_id: st.cid } }),
@@ -375,12 +377,13 @@ function renderFits() {
 }
 async function loadGap() {
   try {
-    st.path = await api('/api/career/reverse-engineer', { method: 'POST', body: { candidate_id: st.cid, role: st.role, hours_per_week: st.hpw } });
     const box = $('[data-gap]'); box.hidden = false;
+    clear($('[data-gaps]')).append(h('li', { class: 'loading' }, `Measuring your gaps for ${st.role}…`));
+    st.path = await api('/api/career/reverse-engineer', { method: 'POST', body: { candidate_id: st.cid, role: st.role, hours_per_week: st.hpw, explain: false } });
     $('[data-gap-title]').textContent = `${st.role} · what the role needs`;
     const list = clear($('[data-gaps]'));
     const rows = [...st.path.role_skills].sort((a, b) => (a.status === 'meets') - (b.status === 'meets') || (b.importance - a.importance));
-    for (const s of rows) list.append(h('li', {}, h('span', { class: `dot ${s.status}` }), h('span', {}, s.skill), h('span', { class: 'lv' }, `${s.current_level} → ${s.required_level}`)));
+    for (const s of rows) list.append(h('li', {}, h('span', { class: `dot ${s.status}` }), h('span', {}, nm(s.skill)), h('span', { class: 'lv' }, `${lvl(s.current_level)} → ${s.required_level}`)));
     updateReadout(); markDone();
   } catch (e) { toast(e.message); }
 }
@@ -399,7 +402,8 @@ async function loadPath() {
   if (!st.role) return;
   try {
     if (!st.path || st.path.role !== st.role) {
-      st.path = await withCandidate(() => api('/api/career/reverse-engineer', { method: 'POST', body: { candidate_id: st.cid, role: st.role, hours_per_week: st.hpw } }));
+      clear($('[data-phases]')).append(h('li', { class: 'loading' }, 'Computing your shortest path…'));
+      st.path = await withCandidate(() => api('/api/career/reverse-engineer', { method: 'POST', body: { candidate_id: st.cid, role: st.role, hours_per_week: st.hpw, explain: false } }));
     }
     renderPath(); updateReadout(); markDone();
   } catch (e) { toast(e.message); }
@@ -410,13 +414,13 @@ function renderPath() {
   title.append(`${Math.round(p.total_hours)} hours to `, h('em', {}, p.role), '.');
   $('[data-path-sub]').textContent = `About ${Math.ceil(p.weeks)} weeks at ${st.hpw} h a week. ${p.compression?.statement || ''}`;
   const moves = clear($('[data-moves]'));
-  for (const m of p.best_next_moves || []) moves.append(h('div', { class: 'move' }, h('span', { class: 'mono muted' }, 'Next move'), h('b', {}, m.skill), h('span', { class: 'g' }, `+${m.fit_gain_pct}% fit`), h('span', { class: 'h' }, `${Math.round(m.hours)} h${m.unlocks?.length ? ` · unlocks ${m.unlocks.join(', ')}` : ''}`)));
+  for (const m of p.best_next_moves || []) moves.append(h('div', { class: 'move' }, h('span', { class: 'mono muted' }, 'Next move'), h('b', {}, nm(m.skill)), h('span', { class: 'g' }, `+${m.fit_gain_pct}% fit`), h('span', { class: 'h' }, `${Math.round(m.hours)} h${m.unlocks?.length ? ` · unlocks ${m.unlocks.map(nm).join(', ')}` : ''}`)));
   const phases = clear($('[data-phases]'));
   const byPhase = {};
   for (const s of p.steps) (byPhase[s.phase] ||= []).push(s);
   for (const ph of p.phases) {
     const steps = (byPhase[ph.phase] || []).map((s) => h('li', { class: 'step' },
-      h('div', {}, h('b', {}, s.skill), h('span', { class: 'hrs' }, `${Math.round(s.effort_hours)} h · ${s.current_level} → ${s.required_level}`)),
+      h('div', {}, h('b', {}, nm(s.skill)), h('span', { class: 'hrs' }, `${Math.round(s.effort_hours)} h · ${lvl(s.current_level)} → ${s.required_level}`)),
       h('div', { class: 'why' }, s.why),
       s.project ? h('div', { class: 'proj' }, `Build: ${s.project}`) : null));
     phases.append(h('li', { class: 'phase' }, h('header', {}, h('b', { class: 'mono' }, `Phase ${ph.phase}`), h('span', { class: 'mono muted' }, `${Math.round(ph.hours)} h`)), h('ol', { class: 'steps' }, steps)));

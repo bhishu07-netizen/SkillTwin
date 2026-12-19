@@ -115,7 +115,7 @@
           <pre class="code" data-t-code hidden></pre>
           <div class="opts" data-t-opts role="radiogroup" aria-label="Answer"></div>
           <label class="sr" for="t-out">Your answer</label>
-          <input id="t-out" class="out" data-t-out hidden placeholder="Type the exact output" maxlength="400" autocomplete="off" spellcheck="false">
+          <textarea id="t-out" class="out codein short" data-t-out hidden rows="3" placeholder="Type the exact output" maxlength="400" autocomplete="off" spellcheck="false"></textarea>
           <label class="sr" for="t-codein">Your code</label>
           <textarea id="t-codein" class="codein" data-t-codein hidden spellcheck="false" maxlength="8000"></textarea>
           <ol class="runs" data-t-runs></ol>
@@ -169,12 +169,14 @@
         </div>
         <div class="moves" data-moves></div>
         <ol class="phases" data-phases></ol>
-        <form class="ask" data-ask>
-          <label class="sr" for="ask">Ask about your path</label>
-          <input id="ask" data-ask-q placeholder="Ask: why SQL before Power BI? what if I skip Docker?" maxlength="300" autocomplete="off">
-          <button class="btn" type="submit">Ask</button>
-        </form>
-        <p class="answer small" data-ask-a aria-live="polite"></p>
+        <div class="askbox">
+          <p class="answer small" data-ask-a aria-live="polite"></p>
+          <form class="ask" data-ask>
+            <label class="sr" for="ask">Ask about your path</label>
+            <input id="ask" data-ask-q placeholder="Ask: why this order? what should I learn first?" maxlength="300" autocomplete="off">
+            <button class="btn" type="submit">Ask</button>
+          </form>
+        </div>
       </div>
     </section>
   </main>

@@ -27,7 +27,7 @@ COMPARISON = [
     {"aspect": "Prioritisation", "generic": "Opinion", "skilltwin": "importance x market demand x gap x criticality, traceable"},
     {"aspect": "What you already know", "generic": "Repeats it", "skilltwin": "Skips it and says how many skills/hours that saves"},
     {"aspect": "Repeatability", "generic": "Different answer each run", "skilltwin": "Same inputs, same path"},
-    {"aspect": "Numbers", "generic": "May invent statistics", "skilltwin": "Every number traces to the dataset ([View Evidence])"},
+    {"aspect": "Numbers", "generic": "May invent statistics", "skilltwin": "Every number traces to a dataset row"},
 ]
 
 
@@ -86,7 +86,7 @@ def config():
 @bp.route("/api/career/demo-profile")
 def demo_profile():
     return jsonify({"declared": DEMO_PROFILE, "role": DEMO_ROLE, "trust_declared": True,
-                    "note": "Judge demo: claims are taken at face value here (not verified). Verify skills in the Verification tab to see the same engine use measured levels.",
+                    "note": "Judge demo: claims are taken at face value here (not verified). Verify skills in the Verify step to see the same engine use measured levels.",
                     "positioning": POSITIONING})
 
 
@@ -100,7 +100,9 @@ def reverse_engineer():
         history.snapshot(VDB.get_db(), request.get_json(silent=True)["candidate_id"], "viewed")
     res = E.analyze(role, profile, cfg)
     moves = E.best_next_moves(role, profile, cfg)
-    exp = explain.ai(res, moves) or explain.deterministic(res, moves)
+    body = request.get_json(silent=True) or {}
+    # The UI asks for explain=false when it only needs the numbers, so it does not wait on the AI wording.
+    exp = (explain.ai(res, moves) if body.get("explain", True) is not False else None) or explain.deterministic(res, moves)
     reqs = D.ROLES[role]["reqs"]
     return jsonify({
         **res, "profile": {s: {k: v for k, v in p.items()} for s, p in profile.items()}, "meta": meta,
