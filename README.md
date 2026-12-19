@@ -22,7 +22,7 @@ python app.py        # http://localhost:5000
 Optional: put `GEMINI_API_KEY=...` in `backend/.env` for AI wording. Details in [HOW_TO_RUN.md](HOW_TO_RUN.md), design in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Stack
-Flask + SQLite backend (`backend/`), a plain HTML/CSS/ES-module frontend with a WebGL hero (`frontend/`), hosted on Render (`render.yaml`). Self-hosted fonts, strict Content Security Policy, no trackers.
+Flask + SQLite backend (`backend/`), a plain HTML/CSS/ES-module frontend with a Canvas 2D hero (`frontend/`), hosted on Render (`render.yaml`). Self-hosted fonts, strict Content Security Policy, no trackers.
 
 ## Legal checks
 - **Age gate:** saving a profile needs an 18+ confirmation (not stored).

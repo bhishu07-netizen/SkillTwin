@@ -2,37 +2,51 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SkillTwin privacy note</title>
+  <meta name="theme-color" content="#EFEDE8">
+  <meta name="color-scheme" content="light">
   <link rel="icon" type="image/png" href="/assets/img/favicon.png">
-  <link rel="stylesheet" href="/assets/css/fonts.css">
-  <link rel="stylesheet" href="/assets/css/app.css">
-  <link rel="stylesheet" href="/assets/css/privacy.css">
+  <link rel="apple-touch-icon" href="/assets/img/logo-192.png">
+  <link rel="stylesheet" href="/assets/css/fonts.css?v=5">
+  <link rel="stylesheet" href="/assets/css/app.css?v=5">
+  <link rel="stylesheet" href="/assets/css/privacy.css?v=5">
 </head>
 <body class="doc">
-  <div class="bg" aria-hidden="true"></div>
+  <header class="doctop">
+    <a class="word" href="/" aria-label="SkillTwin home">
+      <svg class="mark" viewBox="0 0 40 24" width="36" height="22" aria-hidden="true" focusable="false">
+        <circle cx="26" cy="12" r="8.5" fill="none" stroke="#2B3BFF" stroke-width="2.2"/>
+        <circle cx="14" cy="12" r="8.5" fill="none" stroke="#111214" stroke-width="2.2"/>
+        <path d="M22.4 19.7 A8.5 8.5 0 0 1 18.6 16.2" fill="none" stroke="#EFEDE8" stroke-width="5"/>
+        <path d="M22.4 19.7 A8.5 8.5 0 0 1 18.6 16.2" fill="none" stroke="#2B3BFF" stroke-width="2.2"/>
+      </svg>
+      <span>SkillTwin</span>
+    </a>
+    <a class="back" href="/">Back to the app</a>
+  </header>
   <main class="docmain">
-    <a class="word" href="/"><img src="/assets/img/logo-192.png" alt="" width="28" height="28"><span>Skill<em>Twin</em></span></a>
-    <h1>Privacy, <em>plainly.</em></h1>
+    <p class="kicker mono">Privacy note</p>
+    <h1>Privacy,<span class="tone">plainly.</span></h1>
     <p>SkillTwin is a student project by Bhavishay Mehndiratta (Chandigarh University). This note covers what the live demo keeps.</p>
-    <h2>Who can use it</h2>
+    <h2><span>01</span>Who can use it</h2>
     <p>You must be 18 or older to save a profile. We ask you to confirm this once; your age is not stored.</p>
-    <h2>What is stored</h2>
+    <h2><span>02</span>What is stored</h2>
     <ul>
       <li>The skills you claim and the levels you pick.</li>
       <li>Your test answers, scores and confidence results.</li>
       <li>A GitHub username and repository links, only if you add them as evidence.</li>
     </ul>
     <p>Your profile has no name, email or password. It is linked to this browser by a random ID and a secret token kept in this browser's local storage.</p>
-    <h2>Where it goes</h2>
+    <h2><span>03</span>Where it goes</h2>
     <p>Everything is stored on the app's server (Render, United States). When AI wording is on, the computed result (not your raw answers) is sent to Google's Gemini API to be reworded. When you add GitHub evidence, the server reads that public repository from GitHub. Nothing is sold or shared for ads. There are no analytics, trackers or session recordings, and all fonts are served from this site.</p>
-    <h2>How long</h2>
+    <h2><span>04</span>How long</h2>
     <p>The demo server is on a free plan and may wipe its data when it restarts. You can delete everything at any time with "Delete my data" at the bottom of the app, which erases your profile, answers, results and evidence from the server and clears this browser.</p>
-    <h2>Uploads, emails, payments</h2>
+    <h2><span>05</span>Uploads, emails, payments</h2>
     <p>SkillTwin takes no file uploads, sends no emails and has no paid plans.</p>
-    <h2>Contact</h2>
+    <h2><span>06</span>Contact</h2>
     <p>Questions: open an issue on the project's GitHub repository.</p>
-    <p class="mono muted">Updated 19 December 2026</p>
+    <p class="mono updated">Updated 19 December 2026</p>
   </main>
 </body>
 </html>

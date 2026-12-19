@@ -3,29 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>SkillTwin: prove your skills, then plan the shortest path</title>
+  <title>SkillTwin: say what you know, then prove it</title>
   <meta name="description" content="SkillTwin tests what you can actually do in Python and SQL, turns it into a confidence score, and computes the shortest learning path to the role you want.">
-  <meta name="theme-color" content="#07080a">
+  <meta name="theme-color" content="#EFEDE8">
+  <meta name="color-scheme" content="light">
   <link rel="icon" type="image/png" href="/assets/img/favicon.png">
   <link rel="apple-touch-icon" href="/assets/img/logo-192.png">
   <link rel="preload" href="/assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/fonts.css">
-  <link rel="stylesheet" href="/assets/css/app.css?v=4">
-  <script type="module" src="/assets/js/app.js?v=4"></script>
+  <link rel="preload" href="/assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/fonts.css?v=5">
+  <link rel="stylesheet" href="/assets/css/app.css?v=5">
+  <script type="module" src="/assets/js/app.js?v=5"></script>
 </head>
 <body>
-  <div class="bg" aria-hidden="true"></div>
-  <header class="nav">
+  <header class="top">
     <a class="word" href="/" aria-label="SkillTwin home">
-      <img src="/assets/img/logo-192.png" alt="" width="28" height="28">
-      <span>Skill<em>Twin</em></span>
+      <svg class="mark" viewBox="0 0 40 24" width="36" height="22" aria-hidden="true" focusable="false">
+        <circle cx="26" cy="12" r="8.5" fill="none" stroke="#2B3BFF" stroke-width="2.2"/>
+        <circle cx="14" cy="12" r="8.5" fill="none" stroke="#111214" stroke-width="2.2"/>
+        <path d="M22.4 19.7 A8.5 8.5 0 0 1 18.6 16.2" fill="none" stroke="#EFEDE8" stroke-width="5"/>
+        <path d="M22.4 19.7 A8.5 8.5 0 0 1 18.6 16.2" fill="none" stroke="#2B3BFF" stroke-width="2.2"/>
+      </svg>
+      <span>SkillTwin</span>
     </a>
-    <nav class="pill" aria-label="Steps">
-      <button type="button" class="on" data-tab="you"><span class="n">01</span>You</button>
-      <button type="button" data-tab="verify"><span class="n">02</span>Verify</button>
-      <button type="button" data-tab="match"><span class="n">03</span>Match</button>
-      <button type="button" data-tab="path"><span class="n">04</span>Path</button>
+    <nav class="steps" aria-label="Steps">
+      <div class="pill">
+        <span class="ind" data-ind aria-hidden="true"></span>
+        <button type="button" class="on" data-tab="you" aria-current="step"><span class="n">01</span>You</button>
+        <button type="button" data-tab="verify"><span class="n">02</span>Verify</button>
+        <button type="button" data-tab="match"><span class="n">03</span>Match</button>
+        <button type="button" data-tab="path"><span class="n">04</span>Path</button>
+      </div>
+      <span class="prog" data-prog aria-hidden="true"><i></i></span>
     </nav>
     <div class="right">
       <span class="chip" data-server><i></i><b data-server-label>Connecting</b></span>
@@ -34,31 +43,34 @@
 
   <main class="layout">
     <section class="stage" aria-label="Your twin">
-      <canvas class="twin" data-twin aria-hidden="true"></canvas>
+      <div class="scene">
+        <canvas class="twin" data-twin aria-hidden="true"></canvas>
+        <p class="scene-key mono" aria-hidden="true"><span class="k-claim">Claimed</span><span class="k-ver">Verified twin</span><span class="k-drag">Drag to turn</span></p>
+      </div>
       <div class="stage-copy">
         <p class="kicker mono">Skill verification &middot; Career path engine</p>
-        <h1>Prove the skill.<br><em>Then plan the path.</em></h1>
+        <h1>Say what you know.<span class="tone">Then <em>prove</em> it.</span></h1>
         <p class="lede">SkillTwin tests what you can really do, turns it into a confidence score, and computes the shortest route to the role you want. AI only explains; every number is computed.</p>
       </div>
       <dl class="readout" aria-live="polite">
         <div><dt class="mono">Target</dt><dd data-r-role>Pick a role</dd></div>
-        <div><dt class="mono">Verified fit</dt><dd><span data-r-fit>&ndash;</span></dd></div>
-        <div><dt class="mono">Skills proven</dt><dd data-r-proven>0</dd></div>
-        <div><dt class="mono">Path</dt><dd data-r-hours>&ndash;</dd></div>
+        <div><dt class="mono">Verified fit</dt><dd class="num"><span data-r-fit>&ndash;</span></dd></div>
+        <div><dt class="mono">Skills proven</dt><dd class="num" data-r-proven>0</dd></div>
+        <div><dt class="mono">Path</dt><dd class="num" data-r-hours>&ndash;</dd></div>
       </dl>
     </section>
 
-    <section class="panel" aria-label="Workspace">
+    <section class="sheet" aria-label="Workspace">
       <!-- 01 YOU -->
       <div class="view" data-view="you">
         <header class="vh">
-          <p class="mono muted">Step 01</p>
-          <h2>What do you <em>say</em> you know?</h2>
-          <p class="muted">Add your skills and how good you think you are. Next you prove them.</p>
+          <p class="mono kick"><span>01</span>You</p>
+          <h2>What do you say <span class="tone">you know?</span></h2>
+          <p class="muted">Add your skills and rate yourself honestly. Next, you prove them.</p>
         </header>
         <div class="paste">
           <label class="sr" for="cv">Paste your CV or a list of skills</label>
-          <textarea id="cv" data-cv rows="3" maxlength="6000" placeholder="Paste your CV or type skills, like: Python, SQL, pandas, statistics, Power BI"></textarea>
+          <textarea id="cv" data-cv rows="4" maxlength="6000" placeholder="Paste your CV, or type skills: Python, SQL, pandas, statistics, Power BI"></textarea>
           <div class="row">
             <button class="ghost" type="button" data-extract>Pick out skills</button>
             <button class="ghost" type="button" data-demo>Try the demo profile</button>
@@ -67,30 +79,31 @@
         </div>
         <div class="add">
           <label class="sr" for="skill-add">Add a skill</label>
-          <input id="skill-add" data-skill-add list="skill-list" placeholder="Add a skill: python, docker, tableau…" autocomplete="off" maxlength="40">
+          <input id="skill-add" data-skill-add list="skill-list" placeholder="Add one skill by name: python, docker, tableau" autocomplete="off" maxlength="40">
           <datalist id="skill-list" data-skill-list></datalist>
           <button class="ghost" type="button" data-skill-add-btn>Add</button>
         </div>
+        <div class="listhead mono" aria-hidden="true"><span>Skill</span><span>Self-rating</span></div>
         <ol class="claims" data-claims></ol>
         <p class="empty muted" data-claims-empty>No skills yet. Paste your CV above, add one by name, or try the demo profile.</p>
         <footer class="vf">
           <label class="check"><input type="checkbox" data-age> <span>I'm 18 or older and agree to the <a href="/privacy" target="_blank" rel="noopener">privacy note</a>.</span></label>
-          <button class="btn" type="button" data-save>Save and verify <span aria-hidden="true">&rarr;</span></button>
+          <button class="btn" type="button" data-save>Save and verify <span class="arr" aria-hidden="true">&rarr;</span></button>
         </footer>
       </div>
 
       <!-- 02 VERIFY -->
       <div class="view" data-view="verify" hidden>
-        <div data-verify-list>
+        <div class="part" data-verify-list>
           <header class="vh">
-            <p class="mono muted">Step 02</p>
-            <h2>Claims are cheap. <em>Show it.</em></h2>
+            <p class="mono kick"><span>02</span>Verify</p>
+            <h2>Claims are cheap. <span class="tone">Show it.</span></h2>
             <p class="muted">Python and SQL have adaptive tests graded on the server. Other skills count at 80% until they're proven.</p>
           </header>
           <ol class="vlist" data-vlist></ol>
           <details class="gh">
-            <summary>Add a GitHub repo as evidence</summary>
-            <p class="muted small">Evidence is 20% of confidence. The repo is checked for the skill's language and real code.</p>
+            <summary><span>Add a GitHub repo as evidence</span><span class="mono muted">20% of confidence</span></summary>
+            <p class="muted small">The repo is checked for the skill's language and real code.</p>
             <div class="ghrow">
               <label class="sr" for="gh-user">GitHub username</label>
               <input id="gh-user" data-gh-user placeholder="GitHub username" maxlength="39" autocomplete="off">
@@ -103,7 +116,7 @@
           </details>
         </div>
 
-        <div class="test" data-test hidden>
+        <div class="part test" data-test hidden>
           <div class="test-top">
             <span class="mono" data-t-skill></span>
             <span class="mono muted" data-t-pos></span>
@@ -116,64 +129,77 @@
           <div class="opts" data-t-opts role="radiogroup" aria-label="Answer"></div>
           <label class="sr" for="t-out">Your answer</label>
           <textarea id="t-out" class="out codein short" data-t-out hidden rows="3" placeholder="Type the exact output" maxlength="400" autocomplete="off" spellcheck="false"></textarea>
-          <label class="sr" for="t-codein">Your code</label>
-          <textarea id="t-codein" class="codein" data-t-codein hidden spellcheck="false" maxlength="8000"></textarea>
+          <div class="editor" data-t-editor hidden>
+            <div class="editor-bar mono"><span>solution</span><span class="muted">Tab inserts 4 spaces</span></div>
+            <div class="editor-body">
+              <pre class="gutter" data-t-gutter aria-hidden="true">1</pre>
+              <label class="sr" for="t-codein">Your code</label>
+              <textarea id="t-codein" class="codein" data-t-codein hidden wrap="off" spellcheck="false" maxlength="8000"></textarea>
+            </div>
+          </div>
           <ol class="runs" data-t-runs></ol>
           <div class="row end">
             <button class="ghost" type="button" data-t-run hidden>Run sample tests</button>
             <button class="ghost" type="button" data-t-quit>Stop test</button>
-            <button class="btn" type="button" data-t-submit disabled>Lock answer <span aria-hidden="true">&rarr;</span></button>
+            <button class="btn" type="button" data-t-submit disabled>Lock answer <span class="arr" aria-hidden="true">&rarr;</span></button>
           </div>
         </div>
 
-        <div class="result" data-result hidden>
-          <div class="ring" data-res-ring><span data-res-conf></span><small class="mono">confidence</small></div>
-          <div class="res-copy">
-            <p class="mono muted" data-res-skill></p>
-            <h2 data-res-title></h2>
-            <p class="muted" data-res-sub></p>
-            <dl class="split" data-res-split></dl>
-            <ul class="weak" data-res-weak></ul>
-            <p class="small" data-res-explain></p>
-            <div class="row"><button class="ghost" type="button" data-res-back>Back to skills</button><button class="btn" type="button" data-res-next>See my matches <span aria-hidden="true">&rarr;</span></button></div>
-          </div>
+        <div class="part result" data-result hidden>
+          <p class="mono kick" data-res-skill></p>
+          <div class="conf"><span class="big num" data-res-conf></span><span class="unit">%</span><span class="mono muted lab">confidence</span></div>
+          <div class="meter" data-res-ring role="presentation"><i></i></div>
+          <h2 data-res-title></h2>
+          <p class="muted" data-res-sub></p>
+          <dl class="split" data-res-split></dl>
+          <ul class="weak" data-res-weak></ul>
+          <p class="small explain" data-res-explain></p>
+          <div class="row"><button class="ghost" type="button" data-res-back>Back to skills</button><button class="btn" type="button" data-res-next>See my matches <span class="arr" aria-hidden="true">&rarr;</span></button></div>
         </div>
       </div>
 
       <!-- 03 MATCH -->
       <div class="view" data-view="match" hidden>
         <header class="vh">
-          <p class="mono muted">Step 03</p>
-          <h2>Where you <em>actually</em> fit.</h2>
-          <p class="muted">Fit uses your verified levels. The faint bar is what you'd get if every claim were true.</p>
+          <p class="mono kick"><span>03</span>Match</p>
+          <h2>Where you <span class="tone">actually fit.</span></h2>
+          <p class="muted">Fit uses your verified levels. The small figure is what your claims alone would give.</p>
         </header>
-        <ol class="fits" data-fits></ol>
+        <div class="carousel" data-carousel tabindex="0" role="group" aria-roledescription="carousel" aria-label="Roles by verified fit. Use the left and right arrow keys to browse.">
+          <div class="cyl" data-fits></div>
+          <button type="button" class="arrow prev" data-car-prev aria-label="Previous role"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          <button type="button" class="arrow next" data-car-next aria-label="Next role"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        </div>
+        <p class="car-meta mono"><span data-car-pos></span><span class="muted">Drag, swipe or use the arrow keys</span></p>
+        <p class="sr" data-car-live aria-live="polite"></p>
         <div class="gap" data-gap hidden>
-          <p class="mono muted" data-gap-title></p>
+          <p class="mono kick" data-gap-title></p>
           <ol class="gaps" data-gaps></ol>
-          <button class="btn" type="button" data-gap-next>Build my path <span aria-hidden="true">&rarr;</span></button>
+          <div class="row end"><button class="btn" type="button" data-gap-next>Build my path <span class="arr" aria-hidden="true">&rarr;</span></button></div>
         </div>
       </div>
 
       <!-- 04 PATH -->
       <div class="view" data-view="path" hidden>
         <header class="vh">
-          <p class="mono muted">Step 04</p>
-          <h2 data-path-title>Your <em>shortest</em> path.</h2>
+          <p class="mono kick"><span>04</span>Path</p>
+          <h2 data-path-title>Your <span class="tone">shortest path.</span></h2>
           <p class="muted" data-path-sub>Pick a target role in Match first.</p>
         </header>
         <div class="hours">
-          <label for="hpw" class="small">Hours a week</label>
+          <label for="hpw" class="mono">Hours a week</label>
           <input id="hpw" type="range" min="4" max="40" step="2" value="10" data-hpw>
-          <output class="mono" data-hpw-out>10 h</output>
+          <output class="num" data-hpw-out>10 h</output>
         </div>
         <div class="moves" data-moves></div>
-        <ol class="phases" data-phases></ol>
+        <div class="timeline">
+          <ol class="phases" data-phases></ol>
+        </div>
         <div class="askbox">
           <p class="answer small" data-ask-a aria-live="polite"></p>
           <form class="ask" data-ask>
             <label class="sr" for="ask">Ask about your path</label>
-            <input id="ask" data-ask-q placeholder="Ask: why this order? what should I learn first?" maxlength="300" autocomplete="off">
+            <input id="ask" data-ask-q placeholder="Ask: why this order? What should I learn first?" maxlength="300" autocomplete="off">
             <button class="btn" type="submit">Ask</button>
           </form>
         </div>

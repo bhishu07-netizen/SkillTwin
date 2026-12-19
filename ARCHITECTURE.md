@@ -57,6 +57,6 @@ backend/llm.py            the single Gemini caller
 backend/security.py       rate limits, CORS, headers
 backend/verification/     assessments, scoring, evidence, sandbox
 backend/career/           path engine, what-if, copilot
-frontend/index.html       the UI (plain HTML, CSS and ES modules; WebGL rings in assets/js/twin.glsl.js)
+frontend/index.html       the UI (plain HTML, CSS and ES modules; Canvas 2D twin rings in assets/js/twin-scene.js)
 frontend/assets/          logo and favicon
 ```
