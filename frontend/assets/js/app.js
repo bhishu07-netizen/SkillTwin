@@ -198,11 +198,12 @@ function showVerifyPart(part) {
 async function loadVerify() {
   if (st.attempt) return;
   showVerifyPart('list');
+  if (!st.profile) clear($('[data-vlist]')).append(...skRows(Math.min(6, Math.max(2, Object.keys(st.claims).length)), 'Loading your skills…'));
   try {
     st.profile = await withCandidate(() => api(`/api/candidates/${st.cid}`));
     if (st.profile.github_username) $('[data-gh-user]').value = st.profile.github_username;
     renderVerify(); updateReadout(); markDone();
-  } catch (e) { toast(e.message); }
+  } catch (e) { if (!st.profile) loadFailed('[data-vlist]'); toast(e.message); }
 }
 function renderVerify() {
   const list = clear($('[data-vlist]'));
@@ -391,13 +392,21 @@ async function showResult(a) {
 $('[data-res-back]').addEventListener('click', () => loadVerify());
 $('[data-res-next]').addEventListener('click', () => go('match'));
 
+/* ---------------------------------------------------------------- skeletons: grey shapes of what is about to load */
+const bone = (cls) => h('i', { class: `sk ${cls}` });
+const loadingNote = (text) => h('span', { class: 'sr', role: 'status' }, text);
+const loadFailed = (sel, tag = 'li') => { const box = $(sel); if (box.querySelector('.sk')) clear(box).append(h(tag, { class: 'empty muted' }, 'Could not load this. Open the step again to retry.')); };
+const skRows = (n, text) => [h('li', { class: 'sk-note' }, loadingNote(text)), ...Array.from({ length: n }, () => h('li', { class: 'sk-row', 'aria-hidden': 'true' }, bone('sk-dot'), bone('sk-line'), bone('sk-tag')))];
+const skPoster = (side) => h('div', { class: `poster sk-poster ${side}`, 'aria-hidden': 'true' }, bone('sk-art'), bone('sk-line w70'), bone('sk-num'), bone('sk-line w90'), bone('sk-line w50'));
+const skPhase = () => h('li', { class: 'phase sk-phase', 'aria-hidden': 'true' }, h('span', { class: 'node' }), bone('sk-line w50'), bone('sk-line w90'), bone('sk-line w70'), bone('sk-line w90'), bone('sk-line w50'));
+
 /* ---------------------------------------------------------------- 03 match: curved carousel of role posters */
 const car = { pos: 0, target: 0, els: [], gapEls: new Map(), raf: 0, drag: null, moved: false, init: false };
 const gapCache = new Map(); // role -> gaps from /api/gap-analysis, cleared whenever the profile changes
 let gapTimer = 0;
 
 async function loadMatch() {
-  if (!st.fits) { car.els = []; clear($('[data-fits]')).append(h('div', { class: 'loading' }, 'Scoring every role from your verified levels…')); }
+  if (!st.fits) { car.els = []; clear($('[data-fits]')).append(loadingNote('Scoring every role from your verified levels…'), skPoster('l'), skPoster('r'), skPoster('c')); }
   try {
     const [ver, decl] = await withCandidate(() => Promise.all([
       api('/api/career/fit-all', { method: 'POST', body: { candidate_id: st.cid } }),
@@ -406,7 +415,7 @@ async function loadMatch() {
     st.fits = Object.entries(ver.fits).map(([role, v]) => ({ role, v, d: decl.fits[role] ?? v })).sort((a, b) => b.v - a.v);
     if (!st.role || !ver.fits[st.role]) { st.role = st.fits[0].role; save(); }
     renderFits(); await loadGap(); updateReadout(); markDone();
-  } catch (e) { toast(e.message); }
+  } catch (e) { if (!st.fits) loadFailed('[data-fits]', 'div'); toast(e.message); }
 }
 
 // Small seeded generator so each role always gets the same artwork.
@@ -581,7 +590,7 @@ async function loadGap() {
   try {
     const box = $('[data-gap]'); box.hidden = false;
     const role = st.role;
-    clear($('[data-gaps]')).append(h('li', { class: 'loading' }, `Measuring your gaps for ${role}…`));
+    clear($('[data-gaps]')).append(...skRows(6, `Measuring your gaps for ${role}…`));
     const p = await api('/api/career/reverse-engineer', { method: 'POST', body: { candidate_id: st.cid, role, hours_per_week: st.hpw, explain: false } });
     if (role !== st.role) return; // a newer pick is already on its way
     st.path = p;
@@ -590,7 +599,7 @@ async function loadGap() {
     const rows = [...st.path.role_skills].sort((a, b) => (a.status === 'meets') - (b.status === 'meets') || (b.importance - a.importance));
     for (const s of rows) list.append(h('li', {}, h('span', { class: `dot ${s.status}`, title: s.status }), h('span', {}, nm(s.skill)), h('span', { class: 'lv' }, `${lvl(s.current_level)} → ${s.required_level}`)));
     updateReadout(); markDone();
-  } catch (e) { toast(e.message); }
+  } catch (e) { loadFailed('[data-gaps]'); toast(e.message); }
 }
 $('[data-gap-next]').addEventListener('click', () => go('path'));
 
@@ -608,11 +617,11 @@ async function loadPath() {
   if (!st.role) return;
   try {
     if (!st.path || st.path.role !== st.role) {
-      clear($('[data-phases]')).append(h('li', { class: 'loading' }, 'Computing your shortest path…'));
+      clear($('[data-phases]')).append(h('li', { class: 'sk-note' }, loadingNote('Computing your shortest path…')), skPhase(), skPhase(), skPhase());
       st.path = await withCandidate(() => api('/api/career/reverse-engineer', { method: 'POST', body: { candidate_id: st.cid, role: st.role, hours_per_week: st.hpw, explain: false } }));
     }
     renderPath(); updateReadout(); markDone();
-  } catch (e) { toast(e.message); }
+  } catch (e) { if (!st.path) loadFailed('[data-phases]'); toast(e.message); }
 }
 const weeksText = (hours) => { const w = hours / Math.max(1, st.hpw); return w < 1 ? 'under a week' : `${Math.ceil(w)} wk`; };
 function renderPath() {
@@ -656,7 +665,7 @@ function renderPath() {
 $('[data-ask]').addEventListener('submit', async (e) => {
   e.preventDefault();
   const q = $('[data-ask-q]').value.trim(); if (!q || !st.role) return;
-  const out = clear($('[data-ask-a]')); out.textContent = 'Thinking…';
+  const out = clear($('[data-ask-a]')); out.append(loadingNote('Thinking…'), bone('sk-line w90'), bone('sk-line w70'));
   try {
     const r = await withCandidate(() => api('/api/career/copilot', { method: 'POST', body: { candidate_id: st.cid, role: st.role, message: q.slice(0, 500) } }));
     clear(out).append(r.text, h('span', { class: 'src' }, r.source?.startsWith('ai') ? 'Worded by AI from the computed path' : 'Computed answer'));

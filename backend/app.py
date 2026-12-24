@@ -45,6 +45,11 @@ def privacy():
     return send_from_directory(FRONTEND_DIR, "privacy.html", max_age=300)
 
 
+@app.route("/terms")
+def terms():
+    return send_from_directory(FRONTEND_DIR, "terms.html", max_age=300)
+
+
 @app.route("/assets/<path:name>")
 def assets(name):
     """Styles, scripts, fonts and images used by the page.

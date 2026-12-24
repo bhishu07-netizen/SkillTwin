@@ -243,3 +243,4 @@ def test_pages_send_security_headers(client):
     r = client.get("/")
     assert r.status_code == 200 and "script-src 'self'" in r.headers["Content-Security-Policy"]
     assert r.headers["X-Frame-Options"] == "DENY" and client.get("/privacy").status_code == 200
+    assert client.get("/terms").status_code == 200
